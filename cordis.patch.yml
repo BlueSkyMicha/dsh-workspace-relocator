@@ -1,0 +1,9 @@
+# dsh-workspace-relocator bundle patch.
+# Installing this package as a profile bundle inserts the plugin row below.
+- insert:
+    - id: workspace-relocator
+      name: dsh-workspace-relocator
+      config:
+        autoRelocate: true
+        maxDepth: 3
+        scanTimeoutMs: 20000

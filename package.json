@@ -1,0 +1,22 @@
+{
+  "name": "dsh-workspace-relocator",
+  "version": "0.1.0",
+  "description": "Keep DSH workspace registrations attached to directories that were renamed or moved (junction + registry repair).",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "license": "MIT",
+  "private": true,
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
