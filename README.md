@@ -1,6 +1,7 @@
 # dsh-workspace-relocator
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![npm](https://img.shields.io/npm/v/dsh-workspace-relocator)](https://www.npmjs.com/package/dsh-workspace-relocator)
 [![GitHub](https://img.shields.io/badge/GitHub-BlueSkyMicha%2Fdsh--workspace--relocator-181717?logo=github)](https://github.com/BlueSkyMicha/dsh-workspace-relocator)
 
 让 DSH 的工作区在**文件夹改名或移动后自动认回来**，不用手工重建工作区、也不用丢会话。
@@ -36,16 +37,24 @@ DSH 的工作区身份是创建时的 `fs.realpath(目录)`，创建后**永不�
 
 插件包自身不带依赖（profile 的 `link:` 包不会解析 DSH 的 `@deepseek-ai/*`，所以运行时零 import）。
 
-**其他机器 / 从 GitHub 安装**（对应上图三步）：
+**安装（推荐）：npm**（对应上图三步）
+
+发布在 npm：https://www.npmjs.com/package/dsh-workspace-relocator
 
 1. 在 profile 的 `package.json` 里加依赖并安装（profile 目录一般是 `C:\Users\<你>\.dsh\profiles\desktop`）：
 
    ```bash
    cd C:\Users\<你>\.dsh\profiles\desktop
-   pnpm add "github:BlueSkyMicha/dsh-workspace-relocator"
+   pnpm add dsh-workspace-relocator
    ```
 
-   或直接手写依赖 `"dsh-workspace-relocator": "github:BlueSkyMicha/dsh-workspace-relocator"` 后 `pnpm install`。
+   或直接手写依赖 `"dsh-workspace-relocator": "^0.1.0"` 后 `pnpm install`。
+
+**其他机器 / 从 GitHub 安装**：
+
+```bash
+pnpm add "github:BlueSkyMicha/dsh-workspace-relocator"
+```
 
 2. 在 `cordis.patch.yml` 顶层追加：
 
