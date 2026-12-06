@@ -1,6 +1,13 @@
 # dsh-workspace-relocator
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![GitHub](https://img.shields.io/badge/GitHub-BlueSkyMicha%2Fdsh--workspace--relocator-181717?logo=github)](https://github.com/BlueSkyMicha/dsh-workspace-relocator)
+
 让 DSH 的工作区在**文件夹改名或移动后自动认回来**，不用手工重建工作区、也不用丢会话。
+
+![安装：三步，重启一次](docs/install.png)
+
+![文件夹改名后一次 scan 自动接回](docs/demo.png)
 
 ## 为什么需要它
 
@@ -25,26 +32,40 @@ DSH 的工作区身份是创建时的 `fs.realpath(目录)`，创建后**永不�
 
 **代价**：旧路径的 junction 必须一直保留。删掉它，旧会话的 cwd 就再次失效。这是"旧会话继续可用"的物理前提。
 
-## 安装（本 profile：desktop）
+## 安装
 
-插件包自身不带任何依赖（profile 的 `link:` 包不会解析 DSH 的 `@deepseek-ai/*`，所以运行时零 import）。
+插件包自身不带依赖（profile 的 `link:` 包不会解析 DSH 的 `@deepseek-ai/*`，所以运行时零 import）。
 
-1. 本目录已包含 `lib/index.js`、`cordis.patch.yml`、`package.json`。
-2. 本机已按下面的方式装好（2026-12-06）：
+**其他机器 / 从 GitHub 安装**（对应上图三步）：
 
-   - `C:\Users\Micha\.dsh\profiles\desktop\package.json` 的 dependencies 增加：
-     `"dsh-workspace-relocator": "link:C:/Users/Micha/Documents/deepseek-harness/default-workspace/dsh-workspace-relocator"`
-   - `C:\Users\Micha\.dsh\profiles\desktop\node_modules\dsh-workspace-relocator` 是指向本目录的目录 junction（因为运行中的 profile 直接跑 `pnpm install` 会要求清空 node_modules，风险太大，用 junction 等价于 `link:` 的结果）。
-   - `C:\Users\Micha\.dsh\profiles\desktop\cordis.patch.yml` 末尾增加 `- insert: - id: workspace-relocator ...` 行。
-
-   以后重装/搬家时也可以正规地用：
+1. 在 profile 的 `package.json` 里加依赖并安装（profile 目录一般是 `C:\Users\<你>\.dsh\profiles\desktop`）：
 
    ```bash
-   cd C:\Users\Micha\.dsh\profiles\desktop
-   pnpm add "link:C:/Users/Micha/Documents/deepseek-harness/default-workspace/dsh-workspace-relocator"
+   cd C:\Users\<你>\.dsh\profiles\desktop
+   pnpm add "github:BlueSkyMicha/dsh-workspace-relocator"
    ```
 
-3. 重启 DSH 一次让插件加载（修复动作本身不需要重启）。启动后可用 `workspace_relocate_scan` 自检。
+   或直接手写依赖 `"dsh-workspace-relocator": "github:BlueSkyMicha/dsh-workspace-relocator"` 后 `pnpm install`。
+
+2. 在 `cordis.patch.yml` 顶层追加：
+
+   ```yaml
+   - insert:
+       - id: workspace-relocator
+         name: dsh-workspace-relocator
+         config:
+           autoRelocate: true
+           maxDepth: 3
+   ```
+
+3. 重启 DSH 一次加载插件；工具里出现 `workspace_relocate_scan` / `workspace_relocate_apply` 即成功。
+
+**本机（desktop profile）已按如下方式装好（2026-12-06，仅供排障参考）**：
+
+- `C:\Users\Micha\.dsh\profiles\desktop\package.json` 的 dependencies 为
+  `"dsh-workspace-relocator": "link:C:/Users/Micha/Documents/deepseek-harness/default-workspace/dsh-workspace-relocator"`
+- `C:\Users\Micha\.dsh\profiles\desktop\node_modules\dsh-workspace-relocator` 是指向本目录的目录 junction（运行中的 profile 直接跑 `pnpm install` 会要求清空 node_modules，风险大，用 junction 等价于 `link:` 的结果）。
+- `C:\Users\Micha\.dsh\profiles\desktop\cordis.patch.yml` 末尾增加了 `- insert: - id: workspace-relocator ...` 行。
 
 ## 测试
 
@@ -90,7 +111,6 @@ $env:ELECTRON_RUN_AS_NODE='1'
 - 旧路径 junction 指向的目标不能再被单独删除/改名，否则旧会话再次失效。连续改名会叠加 junction 链（旧→中→新），仍可正常解析；想清理时先把链尾目录改回、删掉中间 junction 即可（或直接删掉整条链再按旧路径重建一次 junction）。
 - 工作区如果是盘符根目录（`C:\`、`D:\`），无法迁移、也不会写标记。
 - 旧路径必须是"空闲的"才能建 junction；如果旧路径被新目录占了，工具会拒绝并提示先移走。
-- 旧路径 junction 指向的目标不能再被单独删除/改名，否则旧会话再次失效。
 - 修复后工作区 id 会变化（新 id），归档/置顶是按会话 id 记录的，不受影响；`default-workspace` 的特殊身份会丢失（DSH 本就没有迁移 API，这是最小代价）。
 - 会话 header 里的 `cwd` 仍是旧路径（不可变），只是经 junction 解析到新位置。
 - 插件用 `fs.realpath` 比较路径，Windows 大小写不敏感在这层是安全的。
@@ -98,3 +118,8 @@ $env:ELECTRON_RUN_AS_NODE='1'
 ## 卸载
 
 移除 profile 依赖与 `cordis.patch.yml` 中的 `workspace-relocator` 行，重启。已建的 junction 和标记文件需要手动清理（`fs.rm(旧路径)` 只会删 junction，不会删目标目录）。
+
+## 许可
+
+[MIT](LICENSE) © 2026 BlueSkyMicha
+

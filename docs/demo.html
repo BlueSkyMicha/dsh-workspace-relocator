@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; width: 1400px; height: 860px; overflow: hidden;
+    background: radial-gradient(1200px 600px at 20% -10%, #1c2230 0%, #0d1015 55%, #0a0c10 100%);
+    color: #e6e9ef; font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  .wrap { padding: 54px 64px; height: 100%; display: flex; flex-direction: column; gap: 26px; }
+  .brand { display: flex; align-items: center; gap: 12px; color: #9aa4b2; font-size: 15px; letter-spacing: .4px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #37d67a; box-shadow: 0 0 12px #37d67a; }
+  h1 { margin: 4px 0 0; font-size: 40px; font-weight: 650; letter-spacing: .5px; }
+  h1 em { font-style: normal; color: #6ea8ff; }
+  .sub { color: #8b95a5; font-size: 17px; margin-top: -8px; }
+  .toolbar { font-family: "Cascadia Mono", Consolas, monospace; font-size: 16px; color: #b8c2d1;
+    background: #141a23; border: 1px solid #222c3a; border-radius: 14px; padding: 14px 20px; width: fit-content; }
+  .toolbar b { color: #6ea8ff; font-weight: 600; }
+  .flow { display: grid; grid-template-columns: 1fr 64px 1fr; align-items: stretch; gap: 0; margin-top: 4px; }
+  .arrow { display: flex; align-items: center; justify-content: center; color: #4b5a70; font-size: 34px; }
+  .card { background: #11161f; border: 1px solid #232e3e; border-radius: 18px; padding: 22px 24px; }
+  .card.warn { border-color: #5a3a1c; background: linear-gradient(180deg, #1a130c, #12151b); }
+  .card.ok { border-color: #1f5a3a; background: linear-gradient(180deg, #0f1c16, #12151b); }
+  .tag { font-family: "Cascadia Mono", Consolas, monospace; font-size: 13px; letter-spacing: .6px; text-transform: uppercase; }
+  .tag.warn { color: #f0a75a; } .tag.ok { color: #57d68d; }
+  .line { font-family: "Cascadia Mono", Consolas, monospace; font-size: 16px; color: #dfe5ee; margin-top: 14px; word-break: break-all; line-height: 1.55; }
+  .dim { color: #7d8899; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin-top: 16px; font-size: 16px; }
+  .kv .k { color: #7d8899; font-family: "Cascadia Mono", Consolas, monospace; font-size: 15px; }
+  .kv .v { font-family: "Cascadia Mono", Consolas, monospace; color: #e9eef6; }
+  .pass { color: #57d68d; } .fail { color: #ff7a7a; }
+  .foot { margin-top: auto; display: flex; justify-content: space-between; color: #6b7688; font-size: 14px; }
+  .chain { font-family: "Cascadia Mono", Consolas, monospace; font-size: 15px; color: #8fb3e0; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> DeepSeek Harness · workspace-relocator</div>
+    <h1>文件夹改名后，一次 <em>scan</em> 自动接回</h1>
+    <div class="sub">旧路径自动补成 junction，注册表改指新目录，会话逐个重新挂接 —— 全程不用重启 DSH</div>
+    <div class="toolbar"><b>workspace_relocate_scan</b> &nbsp;{ "roots": ["C:\\Users\\Micha\\Documents"], "repair": true }</div>
+
+    <div class="flow">
+      <div class="card warn">
+        <div class="tag warn">① missing</div>
+        <div class="line">C:\...\dsh-relocator-test-renamed</div>
+        <div class="kv">
+          <span class="k">title</span><span class="v">dsh-relocator-test</span>
+          <span class="k">status</span><span class="v fail">missing-dir</span>
+          <span class="k">sessions</span><span class="v">1</span>
+        </div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="card">
+        <div class="tag" style="color:#6ea8ff">② candidate</div>
+        <div class="line">C:\...\dsh-relocator-test-renamed2</div>
+        <div class="kv">
+          <span class="k">found by</span><span class="v">.dsh-workspace.json</span>
+          <span class="k">marker.id</span><span class="v">33a42714-…-6d938e6be51b</span>
+          <span class="k">marker.path</span><span class="v dim">旧路径（用于匹配）</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card ok">
+      <div class="tag ok">③ repaired</div>
+      <div class="kv">
+        <span class="k">workspaceId</span><span class="v">33a42714-47a8-4e4b-94ed-6d938e6be51b</span>
+        <span class="k">junction</span><span class="v pass">created ✓</span>
+        <span class="k">sessions</span><span class="v"><span class="pass">1 / 1 attached</span> · failed: []</span>
+        <span class="k">order</span><span class="v dim">insertBefore 原位置</span>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span class="chain">dsh-relocator-test → dsh-relocator-test-renamed → dsh-relocator-test-renamed2</span>
+      <span>真实工具输出（节选） · DSH 0.2.3-alpha.2 · Windows 11</span>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; width: 1400px; height: 760px; overflow: hidden;
+    background: radial-gradient(1100px 560px at 15% -10%, #1b2231 0%, #0d1015 58%, #0a0c10 100%);
+    color: #e6e9ef; font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  .wrap { padding: 52px 64px; height: 100%; display: flex; flex-direction: column; gap: 24px; }
+  .brand { display: flex; align-items: center; gap: 12px; color: #9aa4b2; font-size: 15px; letter-spacing: .4px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #37d67a; box-shadow: 0 0 12px #37d67a; }
+  h1 { margin: 2px 0 0; font-size: 38px; font-weight: 650; }
+  h1 em { font-style: normal; color: #6ea8ff; }
+  .sub { color: #8b95a5; font-size: 16px; margin-top: -8px; }
+  .steps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px;  }
+  .step { background: #11161f; border: 1px solid #232e3e; border-radius: 18px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .num { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; }
+  .num span { width: 26px; height: 26px; border-radius: 8px; background: #1d2838; color: #6ea8ff; display: grid; place-items: center; font-size: 14px; }
+  .file { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12.5px; color: #7d8899; word-break: break-word; }
+  pre { margin: 0; background: #0c1118; border: 1px solid #1c2532; border-radius: 12px; padding: 14px 16px; font-family: "Cascadia Mono", Consolas, monospace; font-size: 13.5px; line-height: 1.6; color: #cfd7e3; overflow: hidden; white-space: pre-wrap; word-break: break-word; }
+  .k { color: #6ea8ff; } .s { color: #a5d6a7; } .c { color: #6b7688; }
+  .ok { display: flex; align-items: center; gap: 8px; margin-top: auto; color: #57d68d; font-size: 14px; font-family: "Cascadia Mono", Consolas, monospace; }
+  .foot { display: flex; justify-content: space-between; color: #6b7688; font-size: 14px; border-top: 1px solid #1a222d; padding-top: 18px; }
+  code.tool { font-family: "Cascadia Mono", Consolas, monospace; color: #d792ff; font-size: 13px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> DeepSeek Harness · workspace-relocator</div>
+    <h1>安装：三步，<em>重启一次</em></h1>
+    <div class="sub">装好后工作区文件夹改名/移动，跑一次 scan 即可自动接回；后续不需要再重启</div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="num"><span>1</span>加进 profile 依赖</div>
+        <div class="file">C:\Users\Micha\.dsh\profiles\desktop\package.json</div>
+<pre>{
+  <span class="k">"dependencies"</span>: {
+    <span class="k">"dsh-workspace-relocator"</span>:
+      <span class="s">"github:BlueSkyMicha/dsh-workspace-relocator"</span>
+  }
+}</pre>
+        <div class="ok">✓ 然后 pnpm install</div>
+      </div>
+
+      <div class="step">
+        <div class="num"><span>2</span>挂进 cordis.patch.yml</div>
+        <div class="file">C:\Users\Micha\.dsh\profiles\desktop\cordis.patch.yml</div>
+<pre><span class="c"># 顶层追加</span>
+- <span class="k">insert</span>:
+    - <span class="k">id</span>: <span class="s">workspace-relocator</span>
+      <span class="k">name</span>: <span class="s">dsh-workspace-relocator</span>
+      <span class="k">config</span>:
+        <span class="k">autoRelocate</span>: <span class="s">true</span>
+        <span class="k">maxDepth</span>: <span class="s">3</span></pre>
+        <div class="ok">✓ 顺序/缩进与已有 insert 一致即可</div>
+      </div>
+
+      <div class="step">
+        <div class="num"><span>3</span>重启 DSH，工具生效</div>
+        <div class="file">完全退出 DeepSeek Harness 再打开</div>
+<pre>工具列表里出现：
+
+<span class="k">workspace_relocate_scan</span>
+<span class="k">workspace_relocate_apply</span>
+<span class="c">…</span>
+重启后侧栏不变，无需重建任何工作区
+</pre>
+        <div class="ok">✓ 只首次需要重启</div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span>示意（非真实界面截图） · 工具输出见 docs/demo.png</span>
+      <span>DSH 0.2.3-alpha.2 · Windows 11</span>
+    </div>
+  </div>
+</body>
+</html>
+
